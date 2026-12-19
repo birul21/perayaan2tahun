@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our 2nd Anniversary — Retro Scrapbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,600&family=Special+Elite&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #f4efe6;
+      --grid-line: rgba(139, 115, 85, 0.12);
+      --ink: #2c241b;
+      --ink-soft: #5c4d3c;
+      --accent-rose: #c86d6d;
+      --accent-sage: #7a8b71;
+      --accent-mustard: #d4a34b;
+      --paper-card: #fffdf9;
+      --tape-color: rgba(235, 219, 185, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 26px 26px;
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(44, 36, 27, 0.04) 1px, transparent 0);
+      background-size: 6px 6px;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* ================= PASSCODE SCREEN ================= */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: var(--bg-paper);
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 26px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    #lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .lock-card {
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+      box-shadow: 8px 8px 0px var(--ink);
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      position: relative;
+      transform: rotate(-1deg);
+    }
+
+    .lock-card::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%) rotate(2deg);
+      width: 100px;
+      height: 26px;
+      background: var(--tape-color);
+      border: 1px dashed rgba(44, 36, 27, 0.25);
+    }
+
+    .lock-badge {
+      display: inline-block;
+      font-family: 'Special Elite', monospace;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      border: 1px solid var(--accent-rose);
+      color: var(--accent-rose);
+      padding: 3px 8px;
+      margin-bottom: 10px;
+    }
+
+    .lock-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .lock-sub {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: transparent;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--accent-rose);
+      transform: scale(1.1);
+    }
+
+    .pin-error {
+      font-family: 'Special Elite', monospace;
+      font-size: 11.5px;
+      color: var(--accent-rose);
+      height: 16px;
+      margin-bottom: 12px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      font-family: 'Special Elite', monospace;
+      font-size: 19px;
+      padding: 12px 0;
+      background: #faf6ee;
+      border: 1.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      color: var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .key-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    .key-btn.action {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ede4d3;
+    }
+
+    .shake {
+      animation: shakeAnim 0.35s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: rotate(-1deg) translateX(0); }
+      25% { transform: rotate(-1deg) translateX(-8px); }
+      75% { transform: rotate(-1deg) translateX(8px); }
+    }
+
+    /* ================= FLOATING MUSIC PLAYER ================= */
+    .music-player {
+      position: fixed;
+      bottom: 20px;
+      right: 18px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 6px 12px 6px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .music-player.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .music-disc {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 2px solid var(--accent-rose);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #fff;
+    }
+
+    .music-player.playing .music-disc {
+      animation: spinDisc 3.5s linear infinite;
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .music-label {
+      font-family: 'Special Elite', monospace;
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 18px 80px;
+    }
+
+    section {
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 0;
+      position: relative;
+    }
+
+    .section-tag {
+      font-family: 'Special Elite', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      border-bottom: 1.5px dashed var(--ink-soft);
+      padding-bottom: 4px;
+      margin-bottom: 20px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= SECTION 1: AUTO WORDS + STICKERS ================= */
+    .story-stage {
+      width: 100%;
+      background: var(--paper-card);
+      border: 2px solid var(--ink);
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 36px 24px 32px;
+      position: relative;
+      text-align: center;
+      transform: rotate(0.8deg);
+    }
+
+    .story-stage::before {
+      content: "";
+      position: absolute;
+      top: -13px;
+      left: 24px;
+      width: 82px;
+      height: 24px;
+      background: var(--tape-color);
+      border: 1px dashed rgba(44, 36, 27, 0.25);
+      transform: rotate(-4deg);
+    }
+
+    .story-stage::after {
+      content: "";
+      position: absolute;
+      top: -13px;
+      right: 24px;
+      width: 82px;
+      height: 24px;
+      background: var(--tape-color);
+      border: 1px dashed rgba(44, 36, 27, 0.25);
+      transform: rotate(5deg);
+    }
+
+    .sticker-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      min-height: 76px;
+    }
+
+    .sticker-box {
+      width: 68px;
+      height: 68px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 3px 3px 0 rgba(44,36,27,0.8);
+      transform: rotate(-6deg);
+      transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+      animation: floatSticker 3s ease-in-out infinite;
+    }
+
+    @keyframes floatSticker {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(4deg) translateY(-6px); }
+    }
+
+    .typewriter-wrap {
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #auto-text {
+      font-family: 'Special Elite', monospace;
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--accent-rose);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .story-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 22px;
+    }
+
+    .story-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      transition: background 0.3s ease;
+    }
+
+    .story-dot.active {
+      background: var(--accent-rose);
+    }
+
+    .scroll-hint {
+      margin-top: 32px;
+      font-family: 'Caveat', cursive;
+      font-size: 20px;
+      color: var(--ink-soft);
+      animation: bounceDown 1.6s infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    /* ================= SECTION 2: 3 POLAROIDS ================= */
+    .polaroid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .polaroid {
+      background: #fffdf9;
+      padding: 12px 12px 42px;
+      border: 1.5px solid rgba(44,36,27,0.85);
+      box-shadow: 6px 8px 18px rgba(44,36,27,0.14);
+      width: 270px;
+      position: relative;
+      transition: transform 0.3s ease;
+    }
+
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 78px;
+      height: 22px;
+      background: var(--tape-color);
+      border: 1px dashed rgba(44,36,27,0.22);
+    }
+
+    .polaroid:nth-child(1) { transform: rotate(-3deg); }
+    .polaroid:nth-child(2) { transform: rotate(2.8deg); }
+    .polaroid:nth-child(3) { transform: rotate(-2deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.03);
+      z-index: 2;
+    }
+
+    .polaroid-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: #e6dfd3;
+      border: 1px solid rgba(44,36,27,0.15);
+      filter: sepia(12%) contrast(1.02);
+      display: block;
+    }
+
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 21px;
+      text-align: center;
+      margin-top: 10px;
+      color: var(--ink);
+    }
+
+    .polaroid-date {
+      position: absolute;
+      bottom: 10px;
+      right: 14px;
+      font-family: 'Special Elite', monospace;
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+
+    /* ================= SECTION 3: ENVELOPE ANIMATION ================= */
+    .envelope-container {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 200px;
+      cursor: pointer;
+      margin-top: 40px;
+      margin-bottom: 18px;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: #d8c8b0;
+      border: 2px solid var(--ink);
+      border-radius: 2px;
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .letter-paper {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      height: 175px;
+      background: #fffdf9;
+      border: 1.5px solid var(--ink);
+      padding: 16px 14px;
+      overflow-y: auto;
+      transition: transform 0.7s cubic-bezier(.22,1,.36,1), z-index 0.1s;
+      z-index: 2;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .envelope-wrapper.open .letter-paper {
+      transform: translateY(-108px);
+      height: 230px;
+      z-index: 5;
+    }
+
+    .letter-paper h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--accent-rose);
+    }
+
+    .letter-paper p {
+      font-family: 'Caveat', cursive;
+      font-size: 18px;
+      line-height: 1.38;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+      background: #e6d8c3;
+      border: 2px solid var(--ink);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      background: #d0bea2;
+      border: 2px solid var(--ink);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.5s ease;
+      z-index: 4;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent-rose);
+      border: 2px solid var(--ink);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      z-index: 6;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+      pointer-events: none;
+    }
+
+    .env-hint {
+      font-family: 'Special Elite', monospace;
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 8px;
+    }
+
+    /* ================= SECTION 4: COUPONS ================= */
+    .coupon-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .coupon {
+      background: var(--paper-card);
+      border: 2px dashed var(--ink);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 0.2s ease, opacity 0.3s ease;
+    }
+
+    .coupon.claimed {
+      background: #eae4d9;
+      opacity: 0.72;
+      box-shadow: 2px 2px 0 var(--ink-soft);
+    }
+
+    .coupon-info h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      margin-bottom: 3px;
+    }
+
+    .coupon-info p {
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .coupon-btn {
+      font-family: 'Special Elite', monospace;
+      font-size: 12px;
+      padding: 8px 12px;
+      background: var(--accent-mustard);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+
+    .coupon.claimed .coupon-btn {
+      background: var(--accent-sage);
+      color: #fff;
+      cursor: default;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 50px;
+      font-family: 'Special Elite', monospace;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FILE AUDIO LAGU (Taruh file lagu.mp3 di folder yang sama dengan index.html di GitHub) -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="lagu.mpeg" type="audio/mpeg">
+  </audio>
+
+  <!-- FLOATING MUSIC PLAYER -->
+  <div class="music-player" id="music-player" onclick="toggleMusic()">
+    <div class="music-disc">♪</div>
+    <span class="music-label" id="music-label">PLAYING</span>
+  </div>
+
+  <!-- PASSCODE OPENING SCREEN -->
+  <div id="lock-screen">
+    <div class="lock-card" id="lock-card">
+      <div class="lock-badge">2ND ANNIVERSARY</div>
+      <h1 class="lock-title">Our Little Scrapbook</h1>
+      <p class="lock-sub">Masukkan tanggal jadian kita (DDMMYY)</p>
+
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-error" id="pin-error"></div>
+
+      <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn action" onclick="clearPin()">CLR</button>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn action" onclick="deleteKey()">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SCRAPBOOK CONTENT -->
+  <main>
+
+    <!-- 1. AUTO-TYPING STORY + STICKERS -->
+    <section id="story">
+      <div class="section-tag">01 / Our Story</div>
+      <div class="story-stage reveal">
+        <div class="sticker-row">
+          <div class="sticker-box" id="story-sticker">💌</div>
+        </div>
+        <div class="typewriter-wrap">
+          <p id="auto-text"></p><span class="cursor"></span>
+        </div>
+        <div class="story-dots" id="story-dots"></div>
+      </div>
+      <div class="scroll-hint">scroll ke bawah pelan-pelan ya ↓</div>
+    </section>
+
+    <!-- 2. THREE POLAROIDS -->
+    <section id="memories">
+      <div class="section-tag">02 / 3 Favorite Frames</div>
+      <div class="polaroid-stack">
+        <figure class="polaroid reveal">
+          <img class="polaroid-img" src="https://files.catbox.moe/hjwn0t.jpg" alt="Kenangan 1">
+          <figcaption class="polaroid-caption">Awal kita ketemu</figcaption>
+          <span class="polaroid-date">10.01.2025</span>
+        </figure>
+
+        <figure class="polaroid reveal">
+          <img class="polaroid-img" src="https://files.catbox.moe/o2ti7l.jpg" alt="Kenangan 2">
+          <figcaption class="polaroid-caption">Fotobooth kita</figcaption>
+          <span class="polaroid-date">12.01.2026</span>
+        </figure>
+
+        <figure class="polaroid reveal">
+          <img class="polaroid-img" src="https://files.catbox.moe/4pelk9.jpg" alt="Kenangan 3">
+          <figcaption class="polaroid-caption">Foto sebelum ldr</figcaption>
+          <span class="polaroid-date">14.12.2026</span>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE ENVELOPE -->
+    <section id="letter">
+      <div class="section-tag">03 / A Letter For You</div>
+      <div class="envelope-container reveal">
+        <div class="envelope-wrapper" id="envelope" onclick="toggleEnvelope()">
+          <div class="envelope-back"></div>
+          <div class="letter-paper">
+            <h3>Selamat 2 Tahun, Sayang!</h3>
+            <p>
+              Terima kasih ya ayang sudah selalu ada, sabar, dan nemenin aku selama dua tahun ini.
+              Banyak hal sederhana yang jadi terasa spesial with ayangg.
+              Unga jangan pergi ya birul butuh ungaa teruss.
+              Sabar yaa kita sama sama berproses dulu, biar makin dewasa dan makin mateng.
+              Unga semangat yaa semoga sehat selalu panjang umur dan di beri kemudahan dalam segala hal.
+              Doain birul terus ya biar rezekinya lancar buat pernikahan kita dan masa depan kita.
+            </p>
+            <p>
+              Semoga ke depannya kita tetap saling dukung, makin kompak, dan makin banyak cerita seru yang bisa kita tulis bareng.
+            </p>
+            <p style="text-align:right; margin-top:10px;">— Dari cuami unga ♡</p>
+          </div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">❤</div>
+        </div>
+        <p class="env-hint" id="env-hint">Klik segel amplop untuk membuka surat</p>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE COUPONS -->
+    <section id="coupons">
+      <div class="section-tag">04 / Gift Coupons</div>
+      <div class="coupon-grid reveal">
+        <div class="coupon" data-id="c1">
+          <div class="coupon-info">
+            <h4>Bebas Pilih Makanan</h4>
+            <p>Birul yang traktir, unga tinggal tunjuk mau mam apa.</p>
+          </div>
+          <button class="coupon-btn" onclick="claimCoupon(this)">KLAIM</button>
+        </div>
+
+        <div class="coupon" data-id="c2">
+          <div class="coupon-info">
+            <h4>Nonton Film Bioskop</h4>
+            <p>Bebas pilih film tanpa yang unga suka.</p>
+          </div>
+          <button class="coupon-btn" onclick="claimCoupon(this)">KLAIM</button>
+        </div>
+
+        <div class="coupon" data-id="c3">
+          <div class="coupon-info">
+            <h4>Free Hug & Quality Time</h4>
+            <p>Berlaku kapan saja saat unga lagi capek atau kangen</p>
+          </div>
+          <button class="coupon-btn" onclick="claimCoupon(this)">KLAIM</button>
+        </div>
+
+        <div class="coupon" data-id="c4">
+          <div class="coupon-info">
+            <h4>Jalan-Jalan Kepantai</h4>
+            <p>Kepantai liat sunrise with ayang.</p>
+          </div>
+          <button class="coupon-btn" onclick="claimCoupon(this)">KLAIM</button>
+        </div>
+      </div>
+
+      <p class="footer-note">Made in daynnnc</p>
+    </section>
+
+  </main>
+
+  <script>
+    /* ================= MUSIC PLAYER LOGIC ================= */
+    const bgMusic = document.getElementById("bg-music");
+    const musicPlayer = document.getElementById("music-player");
+    const musicLabel = document.getElementById("music-label");
+
+    function startMusic() {
+      musicPlayer.classList.add("visible");
+      bgMusic.play()
+        .then(() => {
+          musicPlayer.classList.add("playing");
+          musicLabel.textContent = "PLAYING";
+        })
+        .catch(() => {
+          musicPlayer.classList.remove("playing");
+          musicLabel.textContent = "PLAY";
+        });
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play();
+        musicPlayer.classList.add("playing");
+        musicLabel.textContent = "PLAYING";
+      } else {
+        bgMusic.pause();
+        musicPlayer.classList.remove("playing");
+        musicLabel.textContent = "PAUSED";
+      }
+    }
+
+    /* ================= PASSCODE LOGIC ================= */
+    const CORRECT_PIN = "251225";
+    let currentPin = "";
+    const dots = document.querySelectorAll(".pin-dot");
+    const errorEl = document.getElementById("pin-error");
+    const lockScreen = document.getElementById("lock-screen");
+    const lockCard = document.getElementById("lock-card");
+
+    function updateDots() {
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < currentPin.length);
+      });
+    }
+
+    function pressKey(num) {
+      if (currentPin.length >= 6) return;
+      errorEl.textContent = "";
+      currentPin += num;
+      updateDots();
+
+      if (currentPin.length === 6) {
+        if (currentPin === CORRECT_PIN) {
+          startMusic(); // Otomatis play lagu begitu PW benar
+          lockScreen.classList.add("unlocked");
+          setTimeout(startTypewriter, 500);
+        } else {
+          errorEl.textContent = "Tanggalnya belum tepat nih :(";
+          lockCard.classList.add("shake");
+          setTimeout(() => {
+            lockCard.classList.remove("shake");
+            currentPin = "";
+            updateDots();
+          }, 420);
+        }
+      }
+    }
+
+    function deleteKey() {
+      currentPin = currentPin.slice(0, -1);
+      updateDots();
+      errorEl.textContent = "";
+    }
+
+    function clearPin() {
+      currentPin = "";
+      updateDots();
+      errorEl.textContent = "";
+    }
+
+    /* ================= AUTO-TYPING STORY ================= */
+    const slides = [
+      { sticker: "🦋", text: "Baaa sayang, masih ingat nggak tanggal 25 Desember 2025?" },
+      { sticker: "🧸", text: "Nggak kerasa ya, kita udah sejauh ini dan seru kita bisa lewatin berdua." },
+      { sticker: "🌸", text: "Mulai dari obrolan random dan lainnya sampai sekarang sudah 2 tahun bareng." },
+      { sticker: "✨", text: "Maaciihh ayaangg sudah jadi rumah yang paling nyaman buat birul pulang." }
+    ];
+
+    const autoTextEl = document.getElementById("auto-text");
+    const stickerEl = document.getElementById("story-sticker");
+    const dotsContainer = document.getElementById("story-dots");
+    let slideIndex = 0;
+    let typingStarted = false;
+
+    slides.forEach((_, idx) => {
+      const d = document.createElement("span");
+      d.className = "story-dot" + (idx === 0 ? " active" : "");
+      dotsContainer.appendChild(d);
+    });
+
+    function setActiveDot(idx) {
+      document.querySelectorAll(".story-dot").forEach((d, i) => {
+        d.classList.toggle("active", i === idx);
+      });
+    }
+
+    function typeSlide(idx) {
+      const item = slides[idx];
+      stickerEl.textContent = item.sticker;
+      setActiveDot(idx);
+      autoTextEl.textContent = "";
+      let charIdx = 0;
+
+      const typer = setInterval(() => {
+        autoTextEl.textContent += item.text[charIdx];
+        charIdx++;
+        if (charIdx >= item.text.length) {
+          clearInterval(typer);
+          setTimeout(() => {
+            slideIndex = (slideIndex + 1) % slides.length;
+            typeSlide(slideIndex);
+          }, 2200);
+        }
+      }, 48);
+    }
+
+    function startTypewriter() {
+      if (typingStarted) return;
+      typingStarted = true;
+      typeSlide(0);
+    }
+
+    /* ================= ENVELOPE TOGGLE ================= */
+    function toggleEnvelope() {
+      const env = document.getElementById("envelope");
+      const hint = document.getElementById("env-hint");
+      env.classList.toggle("open");
+      hint.textContent = env.classList.contains("open")
+        ? "Klik lagi untuk menutup surat"
+        : "Klik segel amplop untuk membuka surat";
+    }
+
+    /* ================= COUPONS ================= */
+    function claimCoupon(btn) {
+      const card = btn.closest(".coupon");
+      if (card.classList.contains("claimed")) return;
+      card.classList.add("claimed");
+      btn.textContent = "CLAIMED ✓";
+    }
+
+    /* ================= SCROLL REVEAL ================= */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.18 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
